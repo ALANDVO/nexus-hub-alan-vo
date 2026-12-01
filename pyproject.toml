@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nexus-hub"
-version = "1.6.0"
+version = "1.7.0"
 description = "Nexus Hub - AI/ML Developer Tools for Multi-Agent Swarm Orchestration"
 readme = "README.md"
 requires-python = ">=3.12"
