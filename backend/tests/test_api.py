@@ -197,6 +197,22 @@ class TestTaskEndpoints:
         assert data["status"] == "pending"
         assert data["priority"] == 5
 
+    def test_create_task_with_payload(self):
+        """Submit tasks to a swarm with payload and priority (acceptance criteria)."""
+        swarm_resp = client.post("/api/v1/swarms", json={"name": "payload-swarm"})
+        swarm_id = swarm_resp.json()["id"]
+        response = client.post(
+            f"/api/v1/swarms/{swarm_id}/tasks",
+            json={"name": "task-with-payload", "description": "Task with payload", "payload": {"key": "value"}, "priority": 3},
+        )
+        assert response.status_code == 201
+        data = response.json()
+        assert data["name"] == "task-with-payload"
+        assert data["status"] == "pending"
+        assert data["priority"] == 3
+        assert data["payload"] == {"key": "value"}
+
+
     def test_list_tasks(self):
         swarm_resp = client.post("/api/v1/swarms", json={"name": "list-task-swarm"})
         swarm_id = swarm_resp.json()["id"]
