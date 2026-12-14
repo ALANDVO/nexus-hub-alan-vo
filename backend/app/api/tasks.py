@@ -124,7 +124,7 @@ def get_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(ge
 
 
 @router.post("/{task_id}/claim", response_model=TaskResponse)
-def claim_task(
+async def claim_task(
     swarm_id: str,
     task_id: str,
     payload: TaskAction,
@@ -145,14 +145,14 @@ def claim_task(
         raise HTTPException(status_code=400, detail="Cannot claim task: not pending or agent not available")
     
     # Broadcast task update via WebSocket
-    # Skip broadcast in test context (no event loop) or if no active connections
-    pass
+    broadcast_task_update(swarm_id, task_id, "claimed", {"agent_id": payload.agent_id})
+
     
     return task
 
 
 @router.post("/{task_id}/start", response_model=TaskResponse)
-def start_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(get_task_service)):
+async def start_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(get_task_service)):
     task = task_service.get_task(task_id)
     if not task or task.swarm_id != swarm_id:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -161,14 +161,14 @@ def start_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(
         raise HTTPException(status_code=400, detail="Cannot start task: not claimed")
     
     # Broadcast task update via WebSocket
-    # Skip broadcast in test context (no event loop) or if no active connections
-    pass
+    broadcast_task_update(swarm_id, task_id, "started", {})
+
     
     return task
 
 
 @router.post("/{task_id}/complete", response_model=TaskResponse)
-def complete_task(
+async def complete_task(
     swarm_id: str,
     task_id: str,
     result: Dict[str, Any],
@@ -182,14 +182,14 @@ def complete_task(
         raise HTTPException(status_code=400, detail="Cannot complete task: not running")
     
     # Broadcast task update via WebSocket
-    # Skip broadcast in test context (no event loop) or if no active connections
-    pass
+    broadcast_task_update(swarm_id, task_id, "completed", result)
+
     
     return task
 
 
 @router.post("/{task_id}/fail", response_model=TaskResponse)
-def fail_task(
+async def fail_task(
     swarm_id: str,
     task_id: str,
     error_message: str,
@@ -203,14 +203,14 @@ def fail_task(
         raise HTTPException(status_code=400, detail="Cannot fail task: not running or claimed")
     
     # Broadcast task update via WebSocket
-    # Skip broadcast in test context (no event loop) or if no active connections
-    pass
+    broadcast_task_update(swarm_id, task_id, "failed", {"error_message": error_message})
+
     
     return task
 
 
 @router.post("/{task_id}/cancel", response_model=TaskResponse)
-def cancel_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(get_task_service)):
+async def cancel_task(swarm_id: str, task_id: str, task_service: TaskService = Depends(get_task_service)):
     task = task_service.get_task(task_id)
     if not task or task.swarm_id != swarm_id:
         raise HTTPException(status_code=404, detail="Task not found")
@@ -219,7 +219,7 @@ def cancel_task(swarm_id: str, task_id: str, task_service: TaskService = Depends
         raise HTTPException(status_code=400, detail="Cannot cancel task: already terminal")
     
     # Broadcast task update via WebSocket
-    # Skip broadcast in test context (no event loop) or if no active connections
-    pass
+    broadcast_task_update(swarm_id, task_id, "cancelled", {})
+
     
     return task
