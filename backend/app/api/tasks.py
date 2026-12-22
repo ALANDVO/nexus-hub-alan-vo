@@ -145,7 +145,7 @@ async def claim_task(
         raise HTTPException(status_code=400, detail="Cannot claim task: not pending or agent not available")
     
     # Broadcast task update via WebSocket
-    broadcast_task_update(swarm_id, task_id, "claimed", {"agent_id": payload.agent_id})
+    await broadcast_task_update(swarm_id, task_id, "claimed", {"agent_id": payload.agent_id})
 
     
     return task
@@ -161,7 +161,7 @@ async def start_task(swarm_id: str, task_id: str, task_service: TaskService = De
         raise HTTPException(status_code=400, detail="Cannot start task: not claimed")
     
     # Broadcast task update via WebSocket
-    broadcast_task_update(swarm_id, task_id, "started", {})
+    await broadcast_task_update(swarm_id, task_id, "started", {})
 
     
     return task
@@ -182,7 +182,7 @@ async def complete_task(
         raise HTTPException(status_code=400, detail="Cannot complete task: not running")
     
     # Broadcast task update via WebSocket
-    broadcast_task_update(swarm_id, task_id, "completed", result)
+    await broadcast_task_update(swarm_id, task_id, "completed", result)
 
     
     return task
@@ -203,7 +203,7 @@ async def fail_task(
         raise HTTPException(status_code=400, detail="Cannot fail task: not running or claimed")
     
     # Broadcast task update via WebSocket
-    broadcast_task_update(swarm_id, task_id, "failed", {"error_message": error_message})
+    await broadcast_task_update(swarm_id, task_id, "failed", {"error_message": error_message})
 
     
     return task
@@ -219,7 +219,7 @@ async def cancel_task(swarm_id: str, task_id: str, task_service: TaskService = D
         raise HTTPException(status_code=400, detail="Cannot cancel task: already terminal")
     
     # Broadcast task update via WebSocket
-    broadcast_task_update(swarm_id, task_id, "cancelled", {})
+    await broadcast_task_update(swarm_id, task_id, "cancelled", {})
 
     
     return task
