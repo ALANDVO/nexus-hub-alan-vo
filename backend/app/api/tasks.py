@@ -81,7 +81,7 @@ async def broadcast_task_update(swarm_id: str, task_id: str, event: str, data: d
 
 
 @router.post("", response_model=TaskResponse, status_code=status.HTTP_201_CREATED)
-def create_task(
+async def create_task(
     swarm_id: str,
     payload: TaskCreate,
     task_service: TaskService = Depends(get_task_service),
@@ -93,6 +93,12 @@ def create_task(
     task = task_service.create_task(swarm_id=swarm_id, **payload.model_dump())
     if not task:
         raise HTTPException(status_code=400, detail="Cannot create task: swarm not found")
+    # Broadcast task creation via WebSocket
+    await broadcast_task_update(swarm_id, task.id, 'created', {
+        'name': task.name,
+        'priority': task.priority,
+        'payload': task.payload,
+    })
     return task
 
 
